@@ -22,8 +22,8 @@ Measured numbers live in [RESULTS.md](RESULTS.md).
   600 sagas/s.
 - Chaos suite: workers killed mid-activity, duplicated/reordered deliveries,
   clock skew; **zero duplicate effects over 100 runs** (3,600 workflows,
-  9,600 effects, ~1,000 process kills + ~1,100 in-process kills; see RESULTS.md
-  for the exact counts from `results/chaos.json`).
+  9,600 effects, 592 `SIGKILL`ed worker processes + 1,165 in-process kills,
+  2,520 duplicate deliveries rejected; `results/chaos.json`).
 - Design informed by shipping DLQ + retry policies for 175 RabbitMQ consumers
   at SpeakX.
 

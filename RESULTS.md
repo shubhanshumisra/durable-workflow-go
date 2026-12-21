@@ -77,11 +77,27 @@ Assertions per round: every expected effect key appears **exactly once**
 finalize/escalate), every workflow has the expected terminal status
 (happy → completed, failAt → failed with the saga error).
 
-**Result: CHAOS_TOTALS_PLACEHOLDER**
+**Result (m = 100 rounds, 500 s wall clock, 3.7–7.5 s per round):**
+
+| metric | total over 100 rounds |
+|---|---|
+| workflows run to a terminal status | **3,600** (2,400 sagas, 1,200 approvals) |
+| effects recorded | **9,600** |
+| **duplicate effects** | **0** |
+| missing effects / wrong terminal statuses | 0 / 0 |
+| worker processes `SIGKILL`ed | 592 |
+| in-process workers cancelled mid-flight | 1,165 |
+| chaos faults injected (in-process workers only): duplicate deliveries / stale redeliveries / delayed deliveries | 4,704 / 1,793 / 2,705 |
+| duplicate deliveries the engine rejected (idempotency claim or task-row guard hit) | 2,520 |
+| activity retries with backoff (flaky sagas + kills) | 1,133 |
+| stale decisions discarded (history grew during replay) | 1,809 |
+
+Every one of the 100 rounds logged `dup=0 missing=0`
+(`grep -c "dup=0 missing=0"` on the run log = 100).
 
 Control experiment (`TestChaosControlWithoutIdempotency`,
 `results/chaos_control.json`): same chaos with `Store.UnsafeNoIdempotency=true`
-(no claim row, no task-row guard) → **CONTROL_PLACEHOLDER** duplicate effects in 3
+(no claim row, no task-row guard) → **51** duplicate effects in 3
 rounds (14–22 per round, ~15 % of effects). The proof is therefore not an
 artefact of the schema: the `effects` table has no unique constraint on
 `effect_key`.
