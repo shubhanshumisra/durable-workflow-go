@@ -20,6 +20,7 @@ type BenchRun struct {
 	Workflow      string  `json:"workflow"`
 	N             int     `json:"n"`
 	Workers       int     `json:"workers"`
+	Rate          int     `json:"startRatePerSec"` // 0 = all at once (saturation)
 	Seconds       float64 `json:"seconds"`
 	WorkflowsPerS float64 `json:"workflowsPerSec"`
 	ActivitiesPerS float64 `json:"activitiesPerSec"`
@@ -45,6 +46,7 @@ func cmdBench(ctx context.Context, args []string) error {
 	n := fs.Int("n", 3000, "workflows per run")
 	runs := fs.Int("runs", 3, "runs (median reported)")
 	typ := fs.String("workflow", workflows.TypeOrder, "order | ping")
+	rate := fs.Int("rate", 0, "open-loop start rate (workflows/s); 0 = start all at once")
 	out := fs.String("out", "results/bench.json", "report path")
 	_ = fs.Parse(args)
 
@@ -60,7 +62,7 @@ func cmdBench(ctx context.Context, args []string) error {
 
 	var all []BenchRun
 	for r := 0; r < *runs; r++ {
-		run, err := benchOnce(ctx, st, *typ, *n, *nWorkers)
+		run, err := benchOnce(ctx, st, *typ, *n, *nWorkers, *rate)
 		if err != nil {
 			return err
 		}
@@ -81,7 +83,7 @@ func cmdBench(ctx context.Context, args []string) error {
 	return nil
 }
 
-func benchOnce(ctx context.Context, st *store.Store, typ string, n, nWorkers int) (BenchRun, error) {
+func benchOnce(ctx context.Context, st *store.Store, typ string, n, nWorkers, rate int) (BenchRun, error) {
 	if err := st.Reset(ctx); err != nil {
 		return BenchRun{}, err
 	}
@@ -98,11 +100,21 @@ func benchOnce(ctx context.Context, st *store.Store, typ string, n, nWorkers int
 	prefix := fmt.Sprintf("b%d-", time.Now().UnixNano())
 	start := time.Now()
 	// Start workflows from a few goroutines so the starter is not the bottleneck.
+	// With rate > 0 each starter paces itself so the aggregate is ~rate/s.
 	errCh := make(chan error, 8)
 	per := (n + 7) / 8
+	var gap time.Duration
+	if rate > 0 {
+		gap = time.Duration(float64(time.Second) * 8 / float64(rate))
+	}
 	for g := 0; g < 8; g++ {
 		go func(g int) {
+			next := time.Now()
 			for i := g * per; i < (g+1)*per && i < n; i++ {
+				if gap > 0 {
+					time.Sleep(time.Until(next))
+					next = next.Add(gap)
+				}
 				id := fmt.Sprintf("%s%d", prefix, i)
 				var input any
 				if typ == workflows.TypeOrder {
@@ -158,7 +170,7 @@ func benchOnce(ctx context.Context, st *store.Store, typ string, n, nWorkers int
 		return lat[i]
 	}
 	return BenchRun{
-		Workflow: typ, N: n, Workers: nWorkers, Seconds: elapsed.Seconds(),
+		Workflow: typ, N: n, Workers: nWorkers, Rate: rate, Seconds: elapsed.Seconds(),
 		WorkflowsPerS: float64(n) / elapsed.Seconds(), ActivitiesPerS: float64(act) / elapsed.Seconds(),
 		SchedP50Ms: p(0.50), SchedP99Ms: p(0.99), CacheHitRate: float64(hits) / float64(max(hits+miss, 1)),
 		Decisions: dec, Activities: act,

@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-21T07:19:18+05:30",
+  "goVersion": "go1.26.2",
+  "cpus": 15,
+  "runs": [
+    {
+      "workflow": "ping",
+      "n": 5000,
+      "workers": 8,
+      "startRatePerSec": 0,
+      "seconds": 1.918249083,
+      "workflowsPerSec": 2606.5436675097317,
+      "activitiesPerSec": 2606.5436675097317,
+      "schedulingP50Ms": 1.382,
+      "schedulingP99Ms": 1485.683,
+      "stickyCacheHitRate": 0.5,
+      "decisions": 10000,
+      "activities": 5000
+    },
+    {
+      "workflow": "ping",
+      "n": 5000,
+      "workers": 8,
+      "startRatePerSec": 0,
+      "seconds": 1.852827,
+      "workflowsPerSec": 2698.5789822795114,
+      "activitiesPerSec": 2698.5789822795114,
+      "schedulingP50Ms": 1.357,
+      "schedulingP99Ms": 1456.633,
+      "stickyCacheHitRate": 0.5,
+      "decisions": 10000,
+      "activities": 5000
+    },
+    {
+      "workflow": "ping",
+      "n": 5000,
+      "workers": 8,
+      "startRatePerSec": 0,
+      "seconds": 1.928496875,
+      "workflowsPerSec": 2592.6928193751933,
+      "activitiesPerSec": 2592.6928193751933,
+      "schedulingP50Ms": 1.412,
+      "schedulingP99Ms": 1461.712,
+      "stickyCacheHitRate": 0.5,
+      "decisions": 10000,
+      "activities": 5000
+    }
+  ],
+  "median": {
+    "workflow": "ping",
+    "n": 5000,
+    "workers": 8,
+    "startRatePerSec": 0,
+    "seconds": 1.918249083,
+    "workflowsPerSec": 2606.5436675097317,
+    "activitiesPerSec": 2606.5436675097317,
+    "schedulingP50Ms": 1.382,
+    "schedulingP99Ms": 1485.683,
+    "stickyCacheHitRate": 0.5,
+    "decisions": 10000,
+    "activities": 5000
+  }
+}
