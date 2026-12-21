@@ -54,6 +54,24 @@ func Open(ctx context.Context, dsn string, maxConns int32) (*Store, error) {
 // Close releases the pool.
 func (s *Store) Close() { s.Pool.Close() }
 
+// LockTestDatabase takes a session-level advisory lock so test packages that
+// truncate the shared database run one at a time even under `go test -p N`.
+// The returned func releases it.
+func LockTestDatabase(ctx context.Context, dsn string) (func(), error) {
+	conn, err := pgx.Connect(ctx, dsn)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := conn.Exec(ctx, `SELECT pg_advisory_lock(5026012)`); err != nil {
+		conn.Close(ctx)
+		return nil, err
+	}
+	return func() {
+		_, _ = conn.Exec(ctx, `SELECT pg_advisory_unlock(5026012)`)
+		conn.Close(ctx)
+	}, nil
+}
+
 // Migrate creates the schema (idempotent).
 func (s *Store) Migrate(ctx context.Context) error {
 	_, err := s.Pool.Exec(ctx, schemaSQL)
