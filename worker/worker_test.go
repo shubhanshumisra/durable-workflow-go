@@ -287,8 +287,12 @@ func TestNonDeterministicWorkflowIsParked(t *testing.T) {
 		<-block
 		return nil, nil
 	})
-	reg.RegisterActivity("b", func(ctx context.Context, act *worker.ActivityContext, _ json.RawMessage) (json.RawMessage, error) { return nil, nil })
-	reg.RegisterActivity("c", func(ctx context.Context, act *worker.ActivityContext, _ json.RawMessage) (json.RawMessage, error) { return nil, nil })
+	reg.RegisterActivity("b", func(ctx context.Context, act *worker.ActivityContext, _ json.RawMessage) (json.RawMessage, error) {
+		return nil, nil
+	})
+	reg.RegisterActivity("c", func(ctx context.Context, act *worker.ActivityContext, _ json.RawMessage) (json.RawMessage, error) {
+		return nil, nil
+	})
 	if err := st.StartWorkflow(ctx, "nd1", "nd", nil); err != nil {
 		t.Fatal(err)
 	}

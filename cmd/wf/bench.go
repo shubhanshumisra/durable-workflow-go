@@ -17,18 +17,18 @@ import (
 
 // BenchRun is one measured run.
 type BenchRun struct {
-	Workflow      string  `json:"workflow"`
-	N             int     `json:"n"`
-	Workers       int     `json:"workers"`
-	Rate          int     `json:"startRatePerSec"` // 0 = all at once (saturation)
-	Seconds       float64 `json:"seconds"`
-	WorkflowsPerS float64 `json:"workflowsPerSec"`
+	Workflow       string  `json:"workflow"`
+	N              int     `json:"n"`
+	Workers        int     `json:"workers"`
+	Rate           int     `json:"startRatePerSec"` // 0 = all at once (saturation)
+	Seconds        float64 `json:"seconds"`
+	WorkflowsPerS  float64 `json:"workflowsPerSec"`
 	ActivitiesPerS float64 `json:"activitiesPerSec"`
-	SchedP50Ms    float64 `json:"schedulingP50Ms"`
-	SchedP99Ms    float64 `json:"schedulingP99Ms"`
-	CacheHitRate  float64 `json:"stickyCacheHitRate"`
-	Decisions     int64   `json:"decisions"`
-	Activities    int64   `json:"activities"`
+	SchedP50Ms     float64 `json:"schedulingP50Ms"`
+	SchedP99Ms     float64 `json:"schedulingP99Ms"`
+	CacheHitRate   float64 `json:"stickyCacheHitRate"`
+	Decisions      int64   `json:"decisions"`
+	Activities     int64   `json:"activities"`
 }
 
 // BenchReport is what results/bench.json holds.

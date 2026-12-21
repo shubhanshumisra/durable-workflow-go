@@ -460,10 +460,10 @@ func (s *Store) LeaseActivities(ctx context.Context, workerID string, n int, lea
 type ActivityOutcome int
 
 const (
-	OutcomeExecuted     ActivityOutcome = iota // handler ran and its effects committed
-	OutcomeAlreadyDone                         // another delivery had already claimed it; nothing ran
-	OutcomeRetryLater                          // handler failed; retry scheduled
-	OutcomeFailed                              // retries exhausted / non-retryable; workflow informed
+	OutcomeExecuted    ActivityOutcome = iota // handler ran and its effects committed
+	OutcomeAlreadyDone                        // another delivery had already claimed it; nothing ran
+	OutcomeRetryLater                         // handler failed; retry scheduled
+	OutcomeFailed                             // retries exhausted / non-retryable; workflow informed
 )
 
 // Handler is the activity body. It runs inside the transaction and must use
