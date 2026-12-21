@@ -1,0 +1,7 @@
+/bin/
+/.venv/
+*.test
+*.out
+*.prof
+.DS_Store
+/results/*.tmp
